@@ -544,8 +544,37 @@ svg { display: block; }
   0%, 100% { opacity: 1; }
   50% { opacity: 0.35; }
 }
-.heard { font-size: 0.9rem; font-weight: 700; color: var(--muted-on-ink); }
-.heard.unknown { color: var(--yellow); }
+/* Ce que le micro a capté : bulle bien visible, avec son état */
+.heard {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  max-width: 100%;
+  padding: 6px 16px;
+  border-radius: 18px;
+  background: var(--ink-2);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--cream);
+  transition: opacity 0.3s;
+}
+.heard:empty { display: none; }
+.heard.live { color: var(--muted-on-ink); font-style: italic; }
+.heard.ok { background: var(--yellow); color: var(--ink); }
+.heard.ok::after { content: "✓"; font-style: normal; }
+.heard.unknown { color: var(--ink); background: var(--taupe); }
+.heard.unknown::after { content: "?"; }
+.heard.old { opacity: 0.45; }
+
+/* Niveau sonore du micro (ordinateur) : 5 barres */
+.mic-level { display: inline-flex; align-items: flex-end; gap: 3px; height: 18px; margin-left: 2px; --lvl: 0; }
+.mic-level i { display: block; width: 4px; border-radius: 2px; background: var(--orange); height: 4px; transition: height 0.08s linear; }
+.mic-level i:nth-child(1) { height: calc(4px + min(1, var(--lvl) * 2.2) * 6px); }
+.mic-level i:nth-child(2) { height: calc(4px + min(1, var(--lvl) * 1.6) * 10px); }
+.mic-level i:nth-child(3) { height: calc(4px + min(1, var(--lvl) * 1.2) * 14px); }
+.mic-level i:nth-child(4) { height: calc(4px + min(1, var(--lvl) * 1.6) * 10px); }
+.mic-level i:nth-child(5) { height: calc(4px + min(1, var(--lvl) * 2.2) * 6px); }
 
 /* Bandeau de correction */
 .feedback {

@@ -22,12 +22,13 @@ window.DOREMI_I18N = (() => {
     ],
     fillers: ['euh', 'heu', 'hum', 'hmm', 'mmh', 'bah', 'ben', 'ah', 'oh'],
     carriers: ['c', 'est', 'cest', 'un', 'une', 'note', 'alors'],
+    fuzzy: true,   // accepte un mot à une lettre près (« rat » pour ré)
     phrases: ['do', 'ré', 'mi', 'fa', 'sol', 'la', 'si'],
     clefs: {
       sol: { label: 'Clé de sol', in: 'en clé de sol' },
       fa: { label: 'Clé de fa', in: 'en clé de fa' }
     },
-    groups: { sol: 'Clé de sol', fa: 'Clé de fa', both: 'Deux clés' },
+    groups: { sol: 'Clé de sol', fa: 'Clé de fa', both: 'Deux clés', expert: 'Défis' },
     list: listJoin('et'),
     withArticle: (n) => `un ${n}`,
     ord: (n) => (n === 1 ? '1re' : `${n}e`),
@@ -54,7 +55,10 @@ window.DOREMI_I18N = (() => {
       6: { title: 'Toute la portée', tip: 'Juste sous la portée, c’est Fa. Juste au-dessus, c’est Si.' },
       7: { title: 'Le miroir du Do central', tip: 'Le Do central est sur la ligne supplémentaire entre les deux portées. À même distance du Do, les notes se répondent en miroir, Ré et Si, Mi et La, Fa et Sol.' },
       8: { title: 'Lignes supplémentaires', tip: 'Repère les Do, à 2 lignes supplémentaires au-dessus de la clé de sol et à 2 lignes supplémentaires sous la clé de fa. Compte à partir de là.' },
-      9: { title: 'Défi chrono', tip: (s, p) => `${s} secondes pour un maximum de bonnes réponses. Chaque erreur coûte ${p} secondes.` }
+      9: { title: 'Défi chrono', tip: (s, p) => `${s} secondes pour un maximum de bonnes réponses. Chaque erreur coûte ${p} secondes.` },
+      10: { title: 'Encore plus loin', tip: 'Jusqu’à 3 lignes supplémentaires, au-dessus et en dessous de chaque clé. Pars du Do le plus proche et compte.' },
+      11: { title: 'Vite !', tip: (s) => `${s} secondes pour chaque note. Si le temps est écoulé, c’est une erreur.` },
+      12: { title: 'Chrono expert', tip: (s, p) => `${s} secondes, avec des notes très hautes et très basses. Chaque erreur coûte ${p} secondes.` }
     },
     ui: {
       tabLessons: 'Leçons', tabExercises: 'Exercices', tabsAria: 'Contenu',
@@ -102,6 +106,7 @@ window.DOREMI_I18N = (() => {
       heardUnknown: ', ce n’est pas un nom de note',
       yes: (n) => `Oui, c’est ${n}.`,
       no: (n) => `Non, c’est <strong>${n}</strong>.`,
+      tooLate: 'Trop tard !',
       mirror: (n) => `En miroir, de l’autre côté du Do central, au même écart, on trouve ${n}.`,
       resultPerfect: 'Sans faute, little musician !',
       resultPassed: 'Niveau réussi, little musician !',
@@ -253,7 +258,7 @@ window.DOREMI_I18N = (() => {
       sol: { label: 'Treble clef', in: 'in the treble clef' },
       fa: { label: 'Bass clef', in: 'in the bass clef' }
     },
-    groups: { sol: 'Treble clef', fa: 'Bass clef', both: 'Both clefs' },
+    groups: { sol: 'Treble clef', fa: 'Bass clef', both: 'Both clefs', expert: 'Challenges' },
     list: listJoin('and'),
     withArticle: (n) => (['A', 'E', 'F'].includes(n) ? `an ${n}` : `a ${n}`),
     ord: (n) => `${n}${['st', 'nd', 'rd'][n - 1] || 'th'}`,
@@ -279,7 +284,10 @@ window.DOREMI_I18N = (() => {
       6: { title: 'The whole staff', tip: 'Just below the staff is F. Just above is B.' },
       7: { title: 'The middle C mirror', tip: 'Middle C sits on the small line between the two staves. At the same distance from C, notes mirror each other, D and B, E and A, F and G.' },
       8: { title: 'Ledger lines', tip: 'Find the Cs, 2 ledger lines above the treble clef and 2 ledger lines below the bass clef. Count from there.' },
-      9: { title: 'Time challenge', tip: (s, p) => `${s} seconds to get as many right as you can. Each mistake costs ${p} seconds.` }
+      9: { title: 'Time challenge', tip: (s, p) => `${s} seconds to get as many right as you can. Each mistake costs ${p} seconds.` },
+      10: { title: 'Even further', tip: 'Up to 3 ledger lines above and below each clef. Start from the nearest C and count.' },
+      11: { title: 'Quick!', tip: (s) => `${s} seconds for each note. If time runs out, it counts as a mistake.` },
+      12: { title: 'Expert time challenge', tip: (s, p) => `${s} seconds, with very high and very low notes. Each mistake costs ${p} seconds.` }
     },
     ui: {
       tabLessons: 'Lessons', tabExercises: 'Practice', tabsAria: 'Content',
@@ -327,6 +335,7 @@ window.DOREMI_I18N = (() => {
       heardUnknown: ', that’s not a note name',
       yes: (n) => `Yes, it’s ${n}.`,
       no: (n) => `No, it’s <strong>${n}</strong>.`,
+      tooLate: 'Too late!',
       mirror: (n) => `On the other side of middle C, at the same distance, you find ${n}.`,
       resultPerfect: 'Perfect, little musician!',
       resultPassed: 'Level passed, little musician!',
@@ -479,7 +488,7 @@ window.DOREMI_I18N = (() => {
       sol: { label: 'Violinschlüssel', in: 'im Violinschlüssel' },
       fa: { label: 'Bassschlüssel', in: 'im Bassschlüssel' }
     },
-    groups: { sol: 'Violinschlüssel', fa: 'Bassschlüssel', both: 'Beide Schlüssel' },
+    groups: { sol: 'Violinschlüssel', fa: 'Bassschlüssel', both: 'Beide Schlüssel', expert: 'Herausforderungen' },
     list: listJoin('und'),
     withArticle: (n) => `ein ${n}`,
     ord: (n) => `${n}.`,
@@ -504,7 +513,10 @@ window.DOREMI_I18N = (() => {
       6: { title: 'Das ganze Notensystem', tip: 'Direkt unter den Notenlinien liegt das F, direkt darüber das H.' },
       7: { title: 'Der Spiegel am mittleren C', tip: 'Das mittlere C liegt auf der kleinen Linie zwischen den beiden Notensystemen. Im gleichen Abstand vom C spiegeln sich die Noten, D und H, E und A, F und G.' },
       8: { title: 'Hilfslinien', tip: 'Such die Cs, 2 Hilfslinien über dem Violinschlüssel und 2 Hilfslinien unter dem Bassschlüssel. Zähle von dort aus.' },
-      9: { title: 'Zeit-Challenge', tip: (s, p) => `${s} Sekunden für so viele richtige Antworten wie möglich. Jeder Fehler kostet ${p} Sekunden.` }
+      9: { title: 'Zeit-Challenge', tip: (s, p) => `${s} Sekunden für so viele richtige Antworten wie möglich. Jeder Fehler kostet ${p} Sekunden.` },
+      10: { title: 'Noch weiter', tip: 'Bis zu 3 Hilfslinien über und unter jedem Schlüssel. Geh vom nächsten C aus und zähle.' },
+      11: { title: 'Schnell!', tip: (s) => `${s} Sekunden für jede Note. Wenn die Zeit um ist, zählt es als Fehler.` },
+      12: { title: 'Zeit-Challenge für Profis', tip: (s, p) => `${s} Sekunden, mit sehr hohen und sehr tiefen Noten. Jeder Fehler kostet ${p} Sekunden.` }
     },
     ui: {
       tabLessons: 'Lektionen', tabExercises: 'Üben', tabsAria: 'Inhalt',
@@ -552,6 +564,7 @@ window.DOREMI_I18N = (() => {
       heardUnknown: ', das ist kein Notenname',
       yes: (n) => `Ja, das ist ${n}.`,
       no: (n) => `Nein, das ist <strong>${n}</strong>.`,
+      tooLate: 'Zu spät!',
       mirror: (n) => `Auf der anderen Seite des mittleren C, im gleichen Abstand, liegt ${n}.`,
       resultPerfect: 'Fehlerfrei, little musician!',
       resultPassed: 'Level geschafft, little musician!',
@@ -699,12 +712,13 @@ window.DOREMI_I18N = (() => {
     ],
     fillers: ['eh', 'e', 'em', 'emm', 'hmm', 'anu', 'eee'],
     carriers: ['itu', 'ini', 'nada', 'not', 'adalah', 'nadanya'],
+    fuzzy: true,   // accepte un mot à une lettre près (« rat » pour ré)
     phrases: ['do', 're', 'mi', 'fa', 'sol', 'la', 'si'],
     clefs: {
       sol: { label: 'Kunci G', in: 'pada kunci G' },
       fa: { label: 'Kunci F', in: 'pada kunci F' }
     },
-    groups: { sol: 'Kunci G', fa: 'Kunci F', both: 'Dua kunci' },
+    groups: { sol: 'Kunci G', fa: 'Kunci F', both: 'Dua kunci', expert: 'Tantangan' },
     list: listJoin('dan'),
     withArticle: (n) => `nada ${n}`,
     ord: (n) => `ke-${n}`,
@@ -729,7 +743,10 @@ window.DOREMI_I18N = (() => {
       6: { title: 'Seluruh paranada', tip: 'Tepat di bawah paranada ada Fa, tepat di atasnya ada Si.' },
       7: { title: 'Cermin Do tengah', tip: 'Do tengah ada di garis bantu kecil di antara dua paranada. Dengan jarak yang sama dari Do, nada-nada saling bercermin, Re dan Si, Mi dan La, Fa dan Sol.' },
       8: { title: 'Garis bantu', tip: 'Cari nada Do, 2 garis bantu di atas kunci G dan 2 garis bantu di bawah kunci F. Hitung dari situ.' },
-      9: { title: 'Tantangan waktu', tip: (s, p) => `${s} detik untuk menjawab sebanyak mungkin. Setiap salah mengurangi ${p} detik.` }
+      9: { title: 'Tantangan waktu', tip: (s, p) => `${s} detik untuk menjawab sebanyak mungkin. Setiap salah mengurangi ${p} detik.` },
+      10: { title: 'Lebih jauh lagi', tip: 'Sampai 3 garis bantu di atas dan di bawah setiap kunci. Mulailah dari Do terdekat, lalu hitung.' },
+      11: { title: 'Cepat!', tip: (s) => `${s} detik untuk setiap not. Kalau waktunya habis, dihitung salah.` },
+      12: { title: 'Tantangan waktu ahli', tip: (s, p) => `${s} detik, dengan not yang sangat tinggi dan sangat rendah. Setiap salah mengurangi ${p} detik.` }
     },
     ui: {
       tabLessons: 'Pelajaran', tabExercises: 'Latihan', tabsAria: 'Isi',
@@ -777,6 +794,7 @@ window.DOREMI_I18N = (() => {
       heardUnknown: ', itu bukan nama nada',
       yes: (n) => `Ya, ini ${n}.`,
       no: (n) => `Bukan, ini <strong>${n}</strong>.`,
+      tooLate: 'Terlambat!',
       mirror: (n) => `Di sisi lain Do tengah, dengan jarak yang sama, ada ${n}.`,
       resultPerfect: 'Sempurna, Musisi Cilik!',
       resultPassed: 'Level selesai, Musisi Cilik!',
@@ -954,7 +972,7 @@ window.DOREMI_I18N = (() => {
       sol: { label: 'ト音記号', in: 'ト音記号' },
       fa: { label: 'ヘ音記号', in: 'ヘ音記号' }
     },
-    groups: { sol: 'ト音記号', fa: 'ヘ音記号', both: '2つの記号' },
+    groups: { sol: 'ト音記号', fa: 'ヘ音記号', both: '2つの記号', expert: 'チャレンジ' },
     list: (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join('、')}と${a[a.length - 1]}`),
     withArticle: (n) => n,
     ord: (n) => `下から${n}本目の線`,
@@ -979,7 +997,10 @@ window.DOREMI_I18N = (() => {
       6: { title: '五線ぜんぶ', tip: '五線のすぐ下はファ、すぐ上はシ。' },
       7: { title: 'まん中のドのかがみ', tip: 'まん中のドは、2つの五線のあいだの小さな線の上にあります。ドから同じだけはなれた音は、かがみ合わせ。レとシ、ミとラ、ファとソ。' },
       8: { title: '加線', tip: 'ドを見つけよう。ト音記号の上に加線2本、ヘ音記号の下に加線2本。そこから数えます。' },
-      9: { title: 'タイムチャレンジ', tip: (s, p) => `${s}秒で、できるだけたくさん正解しよう。まちがえると${p}秒へります。` }
+      9: { title: 'タイムチャレンジ', tip: (s, p) => `${s}秒で、できるだけたくさん正解しよう。まちがえると${p}秒へります。` },
+      10: { title: 'もっと遠くへ', tip: 'それぞれの記号の上と下に、加線が3本まで出てきます。いちばん近いドから数えよう。' },
+      11: { title: 'はやく！', tip: (s) => `1つの音に${s}秒。時間がなくなると、まちがいになります。` },
+      12: { title: 'エキスパート タイムチャレンジ', tip: (s, p) => `${s}秒、とても高い音ととても低い音が出ます。まちがえると${p}秒へります。` }
     },
     ui: {
       tabLessons: 'レッスン', tabExercises: '練習', tabsAria: '内容',
@@ -1027,6 +1048,7 @@ window.DOREMI_I18N = (() => {
       heardUnknown: '、音の名前ではないよ',
       yes: (n) => `そう、${n}だよ。`,
       no: (n) => `ちがうよ、<strong>${n}</strong>だよ。`,
+      tooLate: '時間切れ！',
       detail: (clef, pos) => `${clef}、${pos}。`,
       mirror: (n) => `まん中のドの反対側、同じだけはなれたところには${n}があるよ。`,
       resultPerfect: 'パーフェクト、ちいさな音楽家さん！',

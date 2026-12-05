@@ -76,6 +76,25 @@ Remarques :
   doremi n'est pas open source au sens strict (voir « Licence et droits »).
 - Icône du cœur : Lucide (licence ISC).
 
+## Défis (niveaux 10 à 12)
+
+Débloqués après le niveau 8.
+- 10 « Encore plus loin » : seulement des notes hors de la portée, jusqu'à 3 lignes supplémentaires
+  au-dessus et au-dessous de chaque clé.
+- 11 « Vite ! » : 5 secondes par note (`noteTime` dans `LEVELS`, `script.js`). Temps écoulé = erreur.
+- 12 « Chrono expert » : 60 secondes, mêmes notes que le niveau 11, chaque erreur coûte 3 secondes
+  (`penalty`). Son record est gardé à part du « Défi chrono » (niveau 9).
+
+## Ce que le micro capte (écran d'exercice)
+
+- La bulle sous le micro montre les mots entendus en direct : en italique pendant que l'enfant parle,
+  en jaune avec ✓ quand une note est reconnue, en gris avec ? quand ce n'est pas un nom de note.
+- Sur ordinateur (Chrome, Edge), 5 petites barres montrent le niveau sonore du micro. Le son est seulement
+  mesuré sur l'appareil, jamais enregistré ni envoyé. Pas sur téléphone : ouvrir le micro deux fois peut
+  gêner la reconnaissance vocale.
+- En français et en indonésien, un mot à une lettre près est accepté s'il ne peut correspondre qu'à une seule note
+  (`fuzzy` dans `i18n.js`).
+
 ## Compteur de visites (GoatCounter)
 
 Compte les ouvertures de doremi, sans cookie ni identifiant. Désactivé tant que `GOATCOUNTER_CODE` est vide.

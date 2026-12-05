@@ -26,7 +26,7 @@
   const FEEDBACK_EMAIL = '';      // solution de repli : réponses envoyées par e-mail
   // Lien de dons (Ko-fi conseillé, ou GitHub Sponsors). Vide = « bientôt disponible » dans la fenêtre.
   const SUPPORT_URL = 'https://ko-fi.com/mamoiselle';   // page Ko-fi (ou GitHub Sponsors)
-  const APP_VERSION = '1.16';
+  const APP_VERSION = '1.17';
   // Compteur de visites GoatCounter (sans cookie, sans identifiant). Vide = aucun comptage.
   // Mettre seulement le code choisi sur goatcounter.com : 'doremi' pour https://doremi.goatcounter.com
   const GOATCOUNTER_CODE = 'agentp';
@@ -65,7 +65,11 @@
     { id: 6, group: 'fa', requires: [5], pools: [{ clef: 'fa', steps: range(17, 27) }] },
     { id: 7, group: 'both', requires: [3, 6], grand: true, pools: [{ clef: 'sol', steps: range(26, 32) }, { clef: 'fa', steps: range(24, 30) }] },
     { id: 8, group: 'both', requires: [7], grand: true, pools: [{ clef: 'sol', steps: range(26, 42) }, { clef: 'fa', steps: range(14, 30) }] },
-    { id: 9, group: 'both', requires: [8], grand: true, chrono: true, pools: [{ clef: 'sol', steps: range(26, 42) }, { clef: 'fa', steps: range(14, 30) }] }
+    { id: 9, group: 'both', requires: [8], grand: true, chrono: true, pools: [{ clef: 'sol', steps: range(26, 42) }, { clef: 'fa', steps: range(14, 30) }] },
+    // Défis : jusqu'à 3 lignes supplémentaires au-dessus et au-dessous de chaque clé
+    { id: 10, group: 'expert', requires: [8], wide: true, pools: [{ clef: 'sol', steps: [...range(24, 29), ...range(39, 44)] }, { clef: 'fa', steps: [...range(12, 17), ...range(27, 32)] }] },
+    { id: 11, group: 'expert', requires: [10], wide: true, noteTime: 5, pools: [{ clef: 'sol', steps: range(24, 44) }, { clef: 'fa', steps: range(12, 32) }] },
+    { id: 12, group: 'expert', requires: [11], wide: true, chrono: true, penalty: 3, pools: [{ clef: 'sol', steps: range(24, 44) }, { clef: 'fa', steps: range(12, 32) }] }
   ];
 
   // ---------- Sauvegarde (localStorage peut être indisponible) ----------
@@ -81,7 +85,7 @@
   };
 
   const defaultProgress = () => ({
-    stars: {}, chronoBest: 0, sound: true, voice: true, lessons: {}, tab: null, lang: null, privacySeen: false
+    stars: {}, chronoBest: 0, best: {}, sound: true, voice: true, lessons: {}, tab: null, lang: null, privacySeen: false
   });
   let progress = Object.assign(defaultProgress(), storage.load() || {});
   const saveProgress = () => storage.save(progress);
@@ -105,7 +109,8 @@
   const levelTitle = (level) => T().levels[level.id].title;
   const levelTip = (level) => {
     const tip = T().levels[level.id].tip;
-    return typeof tip === 'function' ? tip(CHRONO_SECONDS, CHRONO_PENALTY) : tip;
+    if (typeof tip !== 'function') return tip;
+    return level.noteTime ? tip(level.noteTime) : tip(CHRONO_SECONDS, penaltyOf(level));
   };
 
   function frequency(step) {
@@ -168,7 +173,31 @@
     const words = tokens.filter((t) => !FILLERS.has(t));
     if (words.length === 1 && WORD_TO_NOTE.has(words[0])) return WORD_TO_NOTE.get(words[0]);
     if (words.length === 2 && WORD_TO_NOTE.has(words[0] + words[1])) return WORD_TO_NOTE.get(words[0] + words[1]);
+    if (words.length === 1) return matchClose(words[0]);
     return -1;
+  }
+
+  // Mot presque juste (une lettre de différence, par exemple « rat » pour « ré », « mis » pour « mi »).
+  // Seulement pour les langues qui chantent do ré mi (pas les lettres C D E), mots de 3 lettres
+  // ou plus, et seulement si toutes les ressemblances mènent à la même note.
+  function editDistance(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return 2;
+    const row = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      let prev = row[0]; row[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        const tmp = row[j];
+        row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+        prev = tmp;
+      }
+    }
+    return row[b.length];
+  }
+  function matchClose(word) {
+    if (!T().fuzzy || word.length < 3) return -1;
+    const notes = new Set();
+    WORD_TO_NOTE.forEach((note, w) => { if (w.length >= 3 && editDistance(word, w) === 1) notes.add(note); });
+    return notes.size === 1 ? [...notes][0] : -1;
   }
   const countWords = (tokens) => tokens.filter((t) => !FILLERS.has(t)).length;
 
@@ -219,11 +248,13 @@
     dom.micStatusText.textContent = text;
   }
 
-  // reason : undefined (entendu), 'unknown' (pas une note), 'sentence' (plusieurs mots)
+  // reason : 'live' (en cours), 'ok' (note reconnue), 'unknown' (pas une note), 'sentence' (plusieurs mots)
   function showHeard(text, reason) {
     const clean = text.trim();
     const suffix = reason === 'sentence' ? U().heardSentence : reason === 'unknown' ? U().heardUnknown : '';
-    dom.heard.classList.toggle('unknown', !!reason);
+    dom.heard.classList.remove('old', 'live', 'ok', 'unknown');
+    if (reason === 'live' || reason === 'ok') dom.heard.classList.add(reason);
+    else if (reason) dom.heard.classList.add('unknown');
     dom.heard.textContent = clean ? U().heard(clean) + suffix : '';
   }
 
@@ -244,7 +275,7 @@
       // Seuls les mots dits depuis la dernière réponse comptent
       const fresh = tokens.slice(from);
       const shown = from === 0 ? text : fresh.join(T().joiner ?? ' ');
-      if (fresh.length) showHeard(shown);
+      if (fresh.length) showHeard(shown, res.isFinal ? undefined : 'live');
 
       // Pendant l'affichage de la correction, on ignore ce qui est dit
       if (currentScreen !== 'game' || game.locked) {
@@ -260,6 +291,7 @@
 
       if (note >= 0) {
         voice.consumed[r] = tokens.length;
+        showHeard(shown, 'ok');
         answer(note);
       } else if (res.isFinal && fresh.length) {
         voice.consumed[r] = tokens.length;
@@ -348,16 +380,62 @@
     }, 6000);
   }
 
+  // ---------- Niveau sonore du micro ----------
+  // Sur ordinateur (Chrome, Edge) seulement : sur téléphone, ouvrir le micro deux fois peut gêner
+  // la reconnaissance vocale. Le son est seulement mesuré sur l'appareil, jamais enregistré ni envoyé.
+  const meter = { on: false, stream: null, ctx: null, raf: 0, lvl: 0 };
+  const meterAllowed = () => !!(window.chrome && navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
+    && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  function meterStart() {
+    if (meter.on || !meterAllowed()) return;
+    meter.on = true;
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then((stream) => {
+      if (!meter.on) { stream.getTracks().forEach((t) => t.stop()); return; }
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      meter.stream = stream;
+      meter.ctx = new Ctx();
+      const analyser = meter.ctx.createAnalyser();
+      analyser.fftSize = 1024;
+      meter.ctx.createMediaStreamSource(stream).connect(analyser);
+      const data = new Float32Array(analyser.fftSize);
+      dom.micLevel.hidden = false;
+      const loop = () => {
+        analyser.getFloatTimeDomainData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
+        const rms = Math.sqrt(sum / data.length);
+        const target = Math.min(1, rms * 9);
+        meter.lvl = target > meter.lvl ? target : meter.lvl * 0.85;   // monte vite, redescend doucement
+        dom.micLevel.style.setProperty('--lvl', meter.lvl.toFixed(3));
+        // Une voix assez forte sans mot reconnu : le message « je n'ai pas compris » pourra s'afficher
+        // (pas pendant la correction ni juste après : le son de la note jouée ne compte pas)
+        if (target > 0.3 && !game.locked && performance.now() - (game.shownAt || 0) > 1200 && Date.now() - voice.speechAt > 900) noteSpeech();
+        meter.raf = requestAnimationFrame(loop);
+      };
+      loop();
+    }).catch(() => { meter.on = false; });
+  }
+  function meterStop() {
+    meter.on = false;
+    cancelAnimationFrame(meter.raf);
+    if (meter.stream) meter.stream.getTracks().forEach((t) => t.stop());
+    if (meter.ctx) meter.ctx.close().catch(() => {});
+    meter.stream = null; meter.ctx = null; meter.lvl = 0;
+    if (dom.micLevel) { dom.micLevel.hidden = true; dom.micLevel.style.setProperty('--lvl', 0); }
+  }
+
   function voiceStart() {
     if (!voiceOn()) return;
     voice.wanted = true;
     voice.errored = false;
     setMicStatus('wait', U().micStarting);
     startRecognition();
+    meterStart();
   }
 
   function voiceStop() {
     voice.wanted = false;
+    meterStop();
     clearTimeout(voice.restartId);
     clearTimeout(voice.watchdog);
     if (voice.rec && voice.running) {
@@ -401,8 +479,8 @@
     return node;
   }
 
-  function layout(grand) {
-    const margin = 3 * S + 4;
+  function layout(grand, wide) {
+    const margin = (wide ? 4 : 3) * S + 4;   // défis : place pour 3 lignes supplémentaires
     if (!grand) {
       const top = margin;
       return { height: top + 4 * S + margin, tops: { sol: top, fa: top } };
@@ -478,7 +556,7 @@
     const svg = dom.staff;
     setStaffWidth();
     const grand = !!game.level.grand;
-    const L = layout(grand);
+    const L = layout(grand, !!game.level.wide);
     svg.innerHTML = '';
     svg.setAttribute('viewBox', `0 0 ${W} ${L.height}`);
 
@@ -518,7 +596,7 @@
     privacyTitle: $('privacy-title'), privacyIntro: $('privacy-intro'), privacyPoints: $('privacy-points'),
     privacyParentsTitle: $('privacy-parents-title'), privacyParents: $('privacy-parents'), privacyOk: $('privacy-ok'),
     voiceNotice: $('voice-notice'), voiceBar: $('voice-bar'), micStatus: $('mic-status'),
-    micStatusText: $('mic-status-text'), heard: $('heard'), kbdHint: $('kbd-hint'),
+    micStatusText: $('mic-status-text'), micLevel: $('mic-level'), heard: $('heard'), kbdHint: $('kbd-hint'),
     levelGrid: $('level-grid'),
     gameGroup: $('game-group'), gameTitle: $('game-title'), gameTip: $('game-tip'),
     statProgress: $('stat-progress'), statScore: $('stat-score'), statTimer: $('stat-timer'),
@@ -554,8 +632,17 @@
   const GROUPS = [
     { key: 'sol', color: 'orange', icon: 'sol' },
     { key: 'fa', color: 'yellow', icon: 'fa' },
-    { key: 'both', color: 'pink', icon: 'both' }
+    { key: 'both', color: 'pink', icon: 'both' },
+    { key: 'expert', color: 'orange', icon: 'both' }
   ];
+
+  // Record d'un niveau chrono (le niveau 9 garde son ancien emplacement)
+  const bestOf = (level) => (level.id === 9 ? progress.chronoBest || 0 : (progress.best || {})[level.id] || 0);
+  function setBest(level, n) {
+    if (level.id === 9) progress.chronoBest = n;
+    else progress.best = { ...(progress.best || {}), [level.id]: n };
+  }
+  const penaltyOf = (level) => level.penalty ?? CHRONO_PENALTY;
 
   const ICONS = {
     lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
@@ -605,7 +692,7 @@
 
     let meta;
     if (!unlocked) meta = '';   // niveau verrouillé : le cadenas suffit
-    else if (level.chrono) meta = progress.chronoBest ? U().metaRecord(progress.chronoBest) : U().metaSeconds(CHRONO_SECONDS);
+    else if (level.chrono) meta = bestOf(level) ? U().metaRecord(bestOf(level)) : U().metaSeconds(CHRONO_SECONDS);
     else if (progress.stars[level.id]) meta = starsHTML(progress.stars[level.id]);
     else meta = U().metaNotes(QUESTIONS_PER_LEVEL);
 
@@ -625,7 +712,7 @@
     dom.levelGrid.innerHTML = '';
     GROUPS.forEach((group) => {
       const levels = LEVELS.filter((l) => l.group === group.key);
-      const done = levels.filter((l) => (l.chrono ? progress.chronoBest > 0 : isPassed(l.id))).length;
+      const done = levels.filter((l) => (l.chrono ? bestOf(l) > 0 : isPassed(l.id))).length;
 
       const section = document.createElement('section');
       section.className = 'level-section';
@@ -1089,6 +1176,8 @@
 
   function clearTimers() {
     clearInterval(game.timerId);
+    clearInterval(game.noteTimerId);
+    game.noteTimerId = null;
     clearTimeout(game.advanceId);
     game.timerId = null;
     game.advanceId = null;
@@ -1115,7 +1204,7 @@
     saveProgress();
 
     renderGameHeader();
-    dom.statTimer.hidden = !level.chrono;
+    dom.statTimer.hidden = !(level.chrono || level.noteTime);
     dom.statProgress.hidden = !!level.chrono;
 
     if (level.chrono) {
@@ -1142,9 +1231,34 @@
     return q;
   }
 
+  // « Vite ! » : un temps limité pour chaque note
+  function startNoteTimer() {
+    clearInterval(game.noteTimerId);
+    game.noteLeft = game.level.noteTime;
+    game.noteLast = performance.now();
+    updateNoteTimer();
+    game.noteTimerId = setInterval(() => {
+      const now = performance.now();
+      game.noteLeft = Math.max(0, game.noteLeft - (now - game.noteLast) / 1000);
+      game.noteLast = now;
+      updateNoteTimer();
+      if (game.noteLeft <= 0 && !game.locked) {
+        game.timedOut = true;
+        answer(-1);
+      }
+    }, 100);
+  }
+  function updateNoteTimer() {
+    dom.statTimer.textContent = `${Math.ceil(game.noteLeft)} s`;
+    dom.statTimer.classList.toggle('low', game.noteLeft <= 2);
+  }
+
   function nextQuestion() {
     game.question = pickQuestion();
     game.locked = false;
+    game.timedOut = false;
+    game.shownAt = performance.now();
+    dom.heard.classList.add('old');
     game.hintShown = false;
     dom.btnHint.disabled = false;
     dom.feedback.className = 'feedback';
@@ -1155,6 +1269,7 @@
     });
     renderStaff(game.question);
     updateStats();
+    if (game.level.noteTime) startNoteTimer();
   }
 
   function updateStats() {
@@ -1199,12 +1314,13 @@
       detail += ` ${U().mirror(T().withArticle(noteName(2 * MIDDLE_C - step)))}`;
     }
     dom.feedback.className = 'feedback bad';
-    dom.feedback.innerHTML = `${U().no(name)}<span class="detail">${detail}</span>`;
+    dom.feedback.innerHTML = `${game.timedOut ? `<strong>${U().tooLate}</strong> ` : ''}${U().no(name)}<span class="detail">${detail}</span>`;
   }
 
   function answer(i) {
     if (game.locked || currentScreen !== 'game') return;
     game.locked = true;
+    clearInterval(game.noteTimerId);
     const { clef, step } = game.question;
     const correctIndex = noteIndex(step);
     const isCorrect = i === correctIndex;
@@ -1219,10 +1335,10 @@
     if (isCorrect) {
       game.score++;
     } else {
-      buttons[i].classList.add('is-wrong');
+      if (i >= 0) buttons[i].classList.add('is-wrong');   // -1 : temps écoulé
       game.missed.push({ clef, step });
       if (game.level.chrono) {
-        game.timeLeft = Math.max(0, game.timeLeft - CHRONO_PENALTY);
+        game.timeLeft = Math.max(0, game.timeLeft - penaltyOf(game.level));
         updateTimer();
       }
     }
@@ -1312,16 +1428,16 @@
     clearTimers();
     voiceStop();
     game.locked = true;
-    const isRecord = game.score > (progress.chronoBest || 0);
+    const isRecord = game.score > bestOf(game.level);
     if (isRecord) {
-      progress.chronoBest = game.score;
+      setBest(game.level, game.score);
       saveProgress();
     }
     dom.resultGroup.textContent = U().eyebrow(game.level.id, T().groups[game.level.group]);
     dom.resultTitle.textContent = levelTitle(game.level);
     dom.resultStars.hidden = true;
     dom.resultScore.textContent = U().chronoScore(game.score, CHRONO_SECONDS);
-    dom.resultMessage.textContent = isRecord ? U().newRecord : U().currentRecord(progress.chronoBest);
+    dom.resultMessage.textContent = isRecord ? U().newRecord : U().currentRecord(bestOf(game.level));
     dom.btnNext.hidden = true;
     renderMissed();
     showScreen('result');

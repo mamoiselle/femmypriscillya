@@ -167,8 +167,9 @@
       <div id="voice-bar" class="voice-bar">
         <button id="mic-status" class="mic-status" type="button" data-state="off" data-i18n-title="micRetry">
           <span class="mic-dot" aria-hidden="true"></span><span id="mic-status-text"></span>
+          <span id="mic-level" class="mic-level" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i></span>
         </button>
-        <span id="heard" class="heard"></span>
+        <span id="heard" class="heard" aria-live="polite"></span>
       </div>
 
       <p id="feedback" class="feedback" aria-live="polite">&nbsp;</p>
