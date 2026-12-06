@@ -283,6 +283,21 @@
         continue;
       }
 
+      if (game.level && game.level.seq && fresh.filter((t) => !FILLERS.has(t)).length > 1) {
+        let used = 0;
+        for (const tk of fresh) {
+          used++;
+          if (FILLERS.has(tk)) continue;
+          const n = matchIsolated([tk]);
+          if (n < 0 || game.locked) break;
+          showHeard(shown, 'ok');
+          answer(n);
+          if (game.locked) break;   // erreur ou fin du groupe : la suite attend
+        }
+        voice.consumed[r] = from + used;
+        continue;
+      }
+
       let note = matchIsolated(fresh);
       // Le moteur propose parfois le bon mot en 2e ou 3e choix
       if (note < 0 && res.isFinal && from === 0) {
@@ -523,7 +538,8 @@
     drawClef(svg, clef, top);
   }
 
-  function drawNote(svg, clef, top, step, state, showName) {
+  function drawNote(svg, clef, top, step, state, showName, x = NOTE_X) {
+    const NOTE_X = x;   // position horizontale (plusieurs notes dans la lecture enchaînée)
     const g = svgEl('g', { class: `note ${state || ''}` }, svg);
     const bottom = CLEFS[clef].bottom;
     const topLine = bottom + 8;
@@ -555,6 +571,7 @@
   function renderStaff(question, opts = {}) {
     const svg = dom.staff;
     setStaffWidth();
+    if (game.level.seq === 'melody') { W = 300; X1 = W - 8; }   // 6 notes : toute la largeur, même sur téléphone
     const grand = !!game.level.grand;
     const L = layout(grand, !!game.level.wide);
     svg.innerHTML = '';
@@ -568,7 +585,20 @@
       svgEl('line', { x1: X0, x2: X0, y1: L.tops.sol, y2: bottomY(L.tops.fa), class: 'staff-line' }, svg);
     }
 
-    drawNote(svg, question.clef, L.tops[question.clef], question.step, opts.state, opts.showName);
+    if (game.level.seq && game.group) {
+      const n = game.group.length;
+      const chord = game.level.seq === 'chord';
+      const x0 = X0 + 4.8 * S, x1 = X1 - 0.6 * S;   // après la clé, jusqu'au bout de la portée
+      game.group.forEach((note, k) => {
+        const x = chord ? NOTE_X : x0 + ((x1 - x0) * (k + 0.5)) / n;
+        let state = '';
+        if (k === game.gpos) state = opts.state || 'current';
+        else if (k < game.gpos) state = game.gres[k] ? 'correct done' : 'wrong done';
+        drawNote(svg, note.clef, L.tops[note.clef], note.step, state, k === game.gpos && opts.showName && !chord, x);
+      });
+    } else {
+      drawNote(svg, question.clef, L.tops[question.clef], question.step, opts.state, opts.showName);
+    }
     svg.setAttribute('aria-label', U().staffAria(clefLabel(question.clef)));
   }
 
@@ -621,10 +651,11 @@
   const isPassed = (id) => (progress.stars[id] || 0) > 0;
   const isUnlocked = (level) => (level.requires || []).every(isPassed);
 
-  function starsFor(score) {
-    if (score >= QUESTIONS_PER_LEVEL) return 3;
-    if (score >= QUESTIONS_PER_LEVEL - 1) return 2;
-    if (score >= PASS_SCORE) return 1;
+  function starsFor(score, level = game.level) {
+    const n = countOf(level);
+    if (score >= n) return 3;
+    if (score >= n - Math.max(1, Math.round(n / 12))) return 2;
+    if (score >= passOf(level)) return 1;
     return 0;
   }
 
@@ -635,6 +666,10 @@
     { key: 'both', color: 'pink', icon: 'both' },
     { key: 'expert', color: 'orange', icon: 'both' }
   ];
+
+  // Nombre de notes d'un niveau et score pour le réussir (même exigence : 10 sur 12)
+  const countOf = (level) => level.count || QUESTIONS_PER_LEVEL;
+  const passOf = (level) => Math.ceil((countOf(level) * PASS_SCORE) / QUESTIONS_PER_LEVEL);
 
   // Record d'un niveau chrono (le niveau 9 garde son ancien emplacement)
   const bestOf = (level) => (level.id === 9 ? progress.chronoBest || 0 : (progress.best || {})[level.id] || 0);
@@ -694,7 +729,7 @@
     if (!unlocked) meta = '';   // niveau verrouillé : le cadenas suffit
     else if (level.chrono) meta = bestOf(level) ? U().metaRecord(bestOf(level)) : U().metaSeconds(CHRONO_SECONDS);
     else if (progress.stars[level.id]) meta = starsHTML(progress.stars[level.id]);
-    else meta = U().metaNotes(QUESTIONS_PER_LEVEL);
+    else meta = U().metaNotes(countOf(level));
 
     const badge = !unlocked ? ICONS.lock : level.chrono ? ICONS.chrono : badgeOf(level);
     btn.innerHTML = `
@@ -1160,7 +1195,7 @@
     dom.jumpTitle.textContent = U().levelAria(level.id, levelTitle(level));
     dom.jumpText.textContent = level.chrono
       ? U().jumpChrono
-      : U().jumpText(PASS_SCORE, QUESTIONS_PER_LEVEL, missing);
+      : U().jumpText(passOf(level), countOf(level), missing);
     if (typeof dom.jumpDialog.showModal === 'function') {
       dom.jumpDialog.returnValue = '';
       dom.jumpDialog.showModal();
@@ -1180,6 +1215,7 @@
     locked: false, hintShown: false, hintsUsed: 0, missed: [], jump: false,
     timeLeft: 0, timerId: null, advanceId: null, lastTick: 0
   };
+  if (DEBUG) window.__doremi = { game };   // tests (?debug) : lire les notes affichées
 
   function buildAnswerButtons() {
     dom.answers.innerHTML = '';
@@ -1217,7 +1253,7 @@
     clearTimers();
     const level = levelById(id);
     Object.assign(game, {
-      level, index: 0, score: 0, question: null, lastKey: null,
+      level, index: 0, score: 0, question: null, lastKey: null, group: null, gpos: 0, gres: [],
       locked: false, hintShown: false, hintsUsed: 0, missed: [],
       jump: !!opts.jump && !isUnlocked(level)
     });
@@ -1242,7 +1278,47 @@
     if (voiceOn()) voiceStart();
   }
 
+  // Lecture enchaînée : une suite de 6 notes d'une portée à l'autre, ou un accord de 3 notes
+  // (accord de 5, de 6 ou de 6/4), lus de gauche à droite ou de bas en haut.
+  const rand = (n) => Math.floor(Math.random() * n);
+  function makeGroup(level) {
+    if (level.seq === 'chord') {
+      const clef = Math.random() < 0.5 ? 'sol' : 'fa';
+      const gaps = [[2, 2], [2, 3], [3, 2]][rand(3)];   // 5, 6, 6/4 (tierce = 2 positions, quarte = 3)
+      const lo = clef === 'sol' ? 28 : 16;
+      const hi = (clef === 'sol' ? 41 : 29) - gaps[0] - gaps[1];
+      const bottom = lo + rand(hi - lo + 1);
+      return [bottom, bottom + gaps[0], bottom + gaps[0] + gaps[1]].map((step) => ({ clef, step }));
+    }
+    const notes = [];
+    let step = 18 + rand(20);
+    let clef = step >= 28 ? 'sol' : 'fa';
+    for (let k = 0; k < 6; k++) {
+      if (k > 0) {
+        const r = Math.random();
+        const size = r < 0.3 ? 1 : r < 0.65 ? 2 : r < 0.85 ? 3 + rand(2) : 5 + rand(5);
+        let next = step + (Math.random() < 0.5 ? -size : size);
+        if (next < 14 || next > 42) next = step - (next - step);   // rebondit sur les bords
+        step = Math.max(14, Math.min(42, next));
+      }
+      // Les notes du milieu (La à Mi) peuvent être en clé de sol ou en clé de fa, comme dans les cahiers
+      if (step >= 31) clef = 'sol';
+      else if (step <= 25) clef = 'fa';
+      else if (k === 0 || Math.random() < 0.25) clef = Math.random() < 0.5 ? 'sol' : 'fa';
+      notes.push({ clef, step });
+    }
+    return notes;
+  }
+
   function pickQuestion() {
+    if (game.level.seq) {
+      if (!game.group || game.gpos >= game.group.length) {
+        game.group = makeGroup(game.level);
+        game.gpos = 0;
+        game.gres = [];
+      }
+      return game.group[game.gpos];
+    }
     const all = [];
     game.level.pools.forEach((pool) => pool.steps.forEach((step) => all.push({ clef: pool.clef, step })));
     let q;
@@ -1298,10 +1374,11 @@
       dom.statScore.textContent = U().statChrono(game.score);
       dom.progressFill.style.width = `${(game.timeLeft / CHRONO_SECONDS) * 100}%`;
     } else {
-      const shown = Math.min(game.index + 1, QUESTIONS_PER_LEVEL);
-      dom.statProgress.textContent = U().statNote(shown, QUESTIONS_PER_LEVEL);
+      const total = countOf(game.level);
+      const shown = Math.min(game.index + 1, total);
+      dom.statProgress.textContent = U().statNote(shown, total);
       dom.statScore.textContent = U().statCorrect(game.score);
-      dom.progressFill.style.width = `${(game.index / QUESTIONS_PER_LEVEL) * 100}%`;
+      dom.progressFill.style.width = `${(game.index / total) * 100}%`;
     }
   }
 
@@ -1369,9 +1446,25 @@
     game.index++;
     updateStats();
 
-    const delay = game.level.chrono ? (isCorrect ? 350 : 1100) : (isCorrect ? 750 : 2000);
+    if (game.level.seq) {
+      game.gres[game.gpos] = isCorrect;
+      game.gpos++;
+      const groupLeft = game.gpos < game.group.length;
+      if (isCorrect && groupLeft && game.index < countOf(game.level)) {
+        // Pas d'attente : l'enfant peut dire plusieurs notes d'un seul souffle
+        const said = dom.feedback.innerHTML;
+        nextQuestion();
+        dom.feedback.className = 'feedback good';
+        dom.feedback.innerHTML = said;
+        return;
+      }
+    }
+
+    const delay = game.level.chrono ? (isCorrect ? 350 : 1100)
+      : game.level.seq ? (isCorrect ? 900 : 1800)
+      : (isCorrect ? 750 : 2000);
     game.advanceId = setTimeout(() => {
-      if (!game.level.chrono && game.index >= QUESTIONS_PER_LEVEL) finishLevel();
+      if (!game.level.chrono && game.index >= countOf(game.level)) finishLevel();
       else if (game.level.chrono && game.timeLeft <= 0) finishChrono();
       else nextQuestion();
     }, delay);
@@ -1424,12 +1517,12 @@
     dom.resultTitle.textContent = levelTitle(level);
     dom.resultStars.hidden = false;
     dom.resultStars.innerHTML = '★'.repeat(stars) + `<span class="off">${'★'.repeat(3 - stars)}</span>`;
-    dom.resultScore.textContent = `${game.score} / ${QUESTIONS_PER_LEVEL}`;
+    dom.resultScore.textContent = `${game.score} / ${countOf(level)}`;
 
     let msg;
     if (stars === 3) msg = U().resultPerfect;
     else if (stars > 0) msg = U().resultPassed;
-    else msg = U().resultFailed(PASS_SCORE, QUESTIONS_PER_LEVEL);
+    else msg = U().resultFailed(passOf(level), countOf(level));
     if (validated.length) msg += ` ${U().validated(T().list(validated), validated.length)}`;
     else if (game.jump && stars === 0) msg += ` ${U().jumpFailed}`;
     if (newlyUnlocked.length) msg += ` ${U().unlocked(newlyUnlocked.map((l) => `${l.id} (${levelTitle(l)})`).join(', '))}`;

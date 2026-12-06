@@ -509,6 +509,9 @@ svg { display: block; }
 .note .ledger-line { fill: none; }
 .note.correct .note-head, .note.correct .ledger-line { fill: var(--good-dark); stroke: var(--good-dark); }
 .note.correct .note-label { fill: var(--good-dark); }
+/* Lecture enchaînée : la note à lire est en couleur, les notes déjà lues s'effacent un peu */
+.note.current .note-head, .note.current .ledger-line { fill: var(--orange); stroke: var(--orange); }
+.note.done { opacity: 0.55; }
 .note.wrong .note-head, .note.wrong .ledger-line { fill: var(--bad); stroke: var(--bad); }
 .note.wrong .note-label { fill: var(--bad); }
 

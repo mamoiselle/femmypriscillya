@@ -78,8 +78,14 @@ Remarques :
 
 ## Révision ciblée (revision.js)
 
-Une section « Révision, leçons 8 à 10 » (une leçon R et trois entraînements R1 à R3) pour réviser les leçons 8 à 10
-d'une méthode de formation musicale : notes graves en clé de fa (Ré, Do grave), lecture sur deux portées.
+Une section « Révision, leçons 8 à 10 » (une leçon R de 5 étapes et quatre entraînements) pour réviser les
+leçons 8 à 10 d'une méthode de formation musicale :
+- R1 « Les graves de la clé de fa » : Fa, Mi, Ré et Do graves (Ré et Do sortent plus souvent).
+- R2 « Lecture groupée » : 6 notes à la suite sur deux portées, du Do grave au Do aigu (`seq: 'melody'`).
+  À la voix, l'enfant peut dire plusieurs notes d'un seul souffle (« do ré mi »).
+- R3 « Les accords » : 3 notes à lire de bas en haut, accords de 5, de 6 et de 6/4 (`seq: 'chord'`).
+- R4 « Chrono révision » : 60 secondes sur deux portées.
+Les exercices sont tirés au hasard : ils reprennent les notes et les compétences des leçons, pas les exercices du livre.
 - Visible seulement après avoir ouvert doremi avec `?revision` à la fin de l'adresse ; doremi s'en souvient
   sur cet appareil. `?revision=off` la cache de nouveau.
 - Pour une autre révision : modifier `revision.js` (notes, titres, textes en français).
