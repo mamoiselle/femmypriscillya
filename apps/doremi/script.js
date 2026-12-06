@@ -26,7 +26,7 @@
   const FEEDBACK_EMAIL = '';      // solution de repli : réponses envoyées par e-mail
   // Lien de dons (Ko-fi conseillé, ou GitHub Sponsors). Vide = « bientôt disponible » dans la fenêtre.
   const SUPPORT_URL = 'https://ko-fi.com/mamoiselle';   // page Ko-fi (ou GitHub Sponsors)
-  const APP_VERSION = '1.17';
+  const APP_VERSION = '1.18';
   // Compteur de visites GoatCounter (sans cookie, sans identifiant). Vide = aucun comptage.
   // Mettre seulement le code choisi sur goatcounter.com : 'doremi' pour https://doremi.goatcounter.com
   const GOATCOUNTER_CODE = 'agentp';
@@ -696,7 +696,7 @@
     else if (progress.stars[level.id]) meta = starsHTML(progress.stars[level.id]);
     else meta = U().metaNotes(QUESTIONS_PER_LEVEL);
 
-    const badge = !unlocked ? ICONS.lock : level.chrono ? ICONS.chrono : level.id;
+    const badge = !unlocked ? ICONS.lock : level.chrono ? ICONS.chrono : badgeOf(level);
     btn.innerHTML = `
       <span class="level-badge">${badge}</span>
       <span class="level-text">
@@ -831,6 +831,27 @@
     }
   ];
   const lessonText = (L) => T().lessons[L.id];
+
+  // ---------- Révision ciblée (revision.js), visible avec ?revision dans l'adresse ----------
+  (function setupRevision() {
+    const R = window.DOREMI_REVISION;
+    const q = new URLSearchParams(location.search).get('revision');
+    if (q !== null) {
+      progress.revision = q !== 'off' && q !== '0';
+      saveProgress();
+    }
+    if (!R || !progress.revision) return;
+    // Textes en français, ajoutés à chaque langue
+    Object.values(I18N).forEach((lang) => {
+      lang.groups.revision = R.group;
+      R.levels.forEach((l) => { lang.levels[l.id] = { title: l.title, tip: l.tip }; });
+      lang.lessons[R.lesson.id] = { title: R.lesson.title, slides: R.lesson.slides };
+    });
+    R.levels.forEach((l) => LEVELS.push(l));
+    GROUPS.unshift({ key: 'revision', color: 'pink', icon: 'fa' });
+    LESSONS.unshift(R.lesson);
+  })();
+  const badgeOf = (item) => item.badge || item.id;
 
   // Résout un libellé de figure (voir plus haut)
   function figLabel(label, step) {
@@ -1004,7 +1025,7 @@
     const i = lessonState.index;
     const last = i === n - 1;
 
-    dom.lessonEyebrow.textContent = U().lessonEyebrow(L.id, i + 1, n);
+    dom.lessonEyebrow.textContent = U().lessonEyebrow(badgeOf(L), i + 1, n);
     dom.lessonTitle.textContent = text.title;
     dom.lessonDots.innerHTML = L.figures.map((_, k) => `<span class="dot${k === i ? ' on' : k < i ? ' done' : ''}"></span>`).join('');
     renderFigure(dom.lessonFigure, L.figures[i]);
@@ -1015,7 +1036,7 @@
     dom.btnPrevSlide.disabled = i === 0;
     const nextLesson = LESSONS.find((l) => l.id === L.id + 1);
     if (!last) dom.btnNextSlide.textContent = U().next;
-    else if (L.practice) dom.btnNextSlide.textContent = U().practice(L.practice);
+    else if (L.practice) dom.btnNextSlide.textContent = U().practice(badgeOf(LEVELS.find((l) => l.id === L.practice) || { id: L.practice }));
     else if (nextLesson) dom.btnNextSlide.textContent = U().nextLesson;
     else dom.btnNextSlide.textContent = U().finish;
 
@@ -1066,12 +1087,12 @@
       btn.className = 'level-card lesson-card-btn' + (done ? ' is-done' : '');   // leçon lue : carte colorée
       btn.dataset.color = L.color;
       btn.innerHTML = `
-        <span class="level-badge">${L.id}</span>
+        <span class="level-badge">${badgeOf(L)}</span>
         <span class="level-text">
           <span class="level-name">${title}</span>
           <span class="level-meta">${done ? U().lessonRead : U().lessonSteps(L.figures.length)}</span>
         </span>`;
-      btn.setAttribute('aria-label', U().lessonAria(L.id, title, done));
+      btn.setAttribute('aria-label', U().lessonAria(badgeOf(L), title, done));
       btn.addEventListener('click', () => openLesson(L.id));
       dom.lessonList.appendChild(btn);
     });
@@ -1186,7 +1207,7 @@
   // En-tête de l'écran de jeu (aussi rappelé quand on change de langue)
   function renderGameHeader() {
     const level = game.level;
-    dom.gameGroup.textContent = U().eyebrow(level.id, T().groups[level.group], game.jump ? U().jumpTag : '');
+    dom.gameGroup.textContent = U().eyebrow(badgeOf(level), T().groups[level.group], game.jump ? U().jumpTag : '');
     dom.gameTitle.textContent = levelTitle(level);
     dom.gameTip.textContent = levelTip(level);
   }
@@ -1399,7 +1420,7 @@
     const newlyUnlocked = LEVELS.filter((l) => isUnlocked(l) && !wasUnlockedBefore.includes(l.id)
       && l.id !== level.id && !validated.includes(l.id));
 
-    dom.resultGroup.textContent = U().eyebrow(level.id, T().groups[level.group]);
+    dom.resultGroup.textContent = U().eyebrow(badgeOf(level), T().groups[level.group]);
     dom.resultTitle.textContent = levelTitle(level);
     dom.resultStars.hidden = false;
     dom.resultStars.innerHTML = '★'.repeat(stars) + `<span class="off">${'★'.repeat(3 - stars)}</span>`;
@@ -1433,7 +1454,7 @@
       setBest(game.level, game.score);
       saveProgress();
     }
-    dom.resultGroup.textContent = U().eyebrow(game.level.id, T().groups[game.level.group]);
+    dom.resultGroup.textContent = U().eyebrow(badgeOf(game.level), T().groups[game.level.group]);
     dom.resultTitle.textContent = levelTitle(game.level);
     dom.resultStars.hidden = true;
     dom.resultScore.textContent = U().chronoScore(game.score, CHRONO_SECONDS);
