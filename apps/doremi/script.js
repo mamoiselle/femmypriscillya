@@ -26,7 +26,7 @@
   const FEEDBACK_EMAIL = '';      // solution de repli : réponses envoyées par e-mail
   // Lien de dons (Ko-fi conseillé, ou GitHub Sponsors). Vide = « bientôt disponible » dans la fenêtre.
   const SUPPORT_URL = 'https://ko-fi.com/mamoiselle';   // page Ko-fi (ou GitHub Sponsors)
-  const APP_VERSION = '1.18';
+  const APP_VERSION = '1.19';
   // Compteur de visites GoatCounter (sans cookie, sans identifiant). Vide = aucun comptage.
   // Mettre seulement le code choisi sur goatcounter.com : 'doremi' pour https://doremi.goatcounter.com
   const GOATCOUNTER_CODE = 'agentp';
@@ -69,7 +69,15 @@
     // Défis : jusqu'à 3 lignes supplémentaires au-dessus et au-dessous de chaque clé
     { id: 10, group: 'expert', requires: [8], wide: true, pools: [{ clef: 'sol', steps: [...range(24, 29), ...range(39, 44)] }, { clef: 'fa', steps: [...range(12, 17), ...range(27, 32)] }] },
     { id: 11, group: 'expert', requires: [10], wide: true, noteTime: 5, pools: [{ clef: 'sol', steps: range(24, 44) }, { clef: 'fa', steps: range(12, 32) }] },
-    { id: 12, group: 'expert', requires: [11], wide: true, chrono: true, penalty: 3, pools: [{ clef: 'sol', steps: range(24, 44) }, { clef: 'fa', steps: range(12, 32) }] }
+    { id: 12, group: 'expert', requires: [11], wide: true, chrono: true, penalty: 3, pools: [{ clef: 'sol', steps: range(24, 44) }, { clef: 'fa', steps: range(12, 32) }] },
+    // Lecture enchaînée : notes graves de la clé de fa, notes à la suite, accords (comme en formation musicale)
+    // Les notes répétées sortent plus souvent (Ré et Do graves).
+    { id: 13, group: 'reading', requires: [6], pools: [{ clef: 'fa', steps: [14, 14, 14, 15, 15, 15, 16, 16, 17, 17, 18, 19, 20, 21, 22, 23, 24] }] },
+    { id: 14, group: 'reading', requires: [13], grand: true, seq: 'melody', count: 24, pools: [{ clef: 'sol', steps: range(26, 42) }, { clef: 'fa', steps: range(14, 30) }] },
+    { id: 15, group: 'reading', requires: [13], wide: true, seq: 'chord', count: 24, pools: [{ clef: 'sol', steps: range(28, 41) }, { clef: 'fa', steps: range(16, 29) }] },
+    { id: 16, group: 'reading', requires: [14], grand: true, chrono: true,
+      pools: [{ clef: 'sol', steps: [26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 41, 42, 42] },
+              { clef: 'fa', steps: [14, 14, 15, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30] }] }
   ];
 
   // ---------- Sauvegarde (localStorage peut être indisponible) ----------
@@ -664,6 +672,7 @@
     { key: 'sol', color: 'orange', icon: 'sol' },
     { key: 'fa', color: 'yellow', icon: 'fa' },
     { key: 'both', color: 'pink', icon: 'both' },
+    { key: 'reading', color: 'yellow', icon: 'fa' },
     { key: 'expert', color: 'orange', icon: 'both' }
   ];
 
@@ -863,29 +872,34 @@
         },
         { type: 'staff', clef: 'sol', notes: named('sol', [28, 30, 32, 34, 36, 38], (st) => (st === 28 ? 'pink' : 'orange')) }
       ]
+    },
+    {
+      // Notes graves, lecture à la suite et accords
+      id: 6, color: 'yellow', practice: 13,
+      figures: [
+        { type: 'staff', clef: 'fa', notes: [
+          { clef: 'fa', step: 17, label: true, col: 0 }, { clef: 'fa', step: 16, label: true, col: 1 },
+          { clef: 'fa', step: 15, label: true, tone: 'pink', col: 2 }, { clef: 'fa', step: 14, label: true, tone: 'pink', col: 3 }] },
+        { type: 'staff', grand: true, notes: [
+          { clef: 'fa', step: 14, label: true, tone: 'pink', col: 0 }, { clef: 'sol', step: 28, label: '@midC', tone: 'pink', col: 1 },
+          { clef: 'sol', step: 42, label: true, tone: 'pink', col: 2 }] },
+        { type: 'staff', clef: 'fa', notes: [
+          { clef: 'fa', step: 14, label: true, tone: 'pink', col: 0 }, { clef: 'fa', step: 16, label: true, col: 1 },
+          { clef: 'fa', step: 18, label: true, col: 2 }, { clef: 'fa', step: 20, label: true, col: 3 }, { clef: 'fa', step: 22, label: true, col: 4 }] },
+        { type: 'staff', clef: 'sol', notes: [
+          // accord de 5 sur trois lignes (Sol Si Ré), puis dans trois interlignes (Fa La Do)
+          { clef: 'sol', step: 32, tone: 'orange', col: 0 }, { clef: 'sol', step: 34, tone: 'orange', col: 0 }, { clef: 'sol', step: 36, tone: 'orange', col: 0 },
+          { clef: 'sol', step: 31, tone: 'yellow', col: 1 }, { clef: 'sol', step: 33, tone: 'yellow', col: 1 }, { clef: 'sol', step: 35, tone: 'yellow', col: 1 }] },
+        { type: 'staff', clef: 'sol', notes: [
+          // Do Mi Sol, puis renversé : Mi Sol Do (accord de 6), Sol Do Mi (accord de 6/4)
+          { clef: 'sol', step: 28, tone: 'orange', col: 0 }, { clef: 'sol', step: 30, tone: 'orange', col: 0 }, { clef: 'sol', step: 32, tone: 'orange', col: 0 },
+          { clef: 'sol', step: 30, tone: 'yellow', col: 1 }, { clef: 'sol', step: 32, tone: 'yellow', col: 1 }, { clef: 'sol', step: 35, tone: 'yellow', col: 1 },
+          { clef: 'sol', step: 32, tone: 'pink', col: 2 }, { clef: 'sol', step: 35, tone: 'pink', col: 2 }, { clef: 'sol', step: 37, tone: 'pink', col: 2 }] }
+      ]
     }
   ];
   const lessonText = (L) => T().lessons[L.id];
 
-  // ---------- Révision ciblée (revision.js), visible avec ?revision dans l'adresse ----------
-  (function setupRevision() {
-    const R = window.DOREMI_REVISION;
-    const q = new URLSearchParams(location.search).get('revision');
-    if (q !== null) {
-      progress.revision = q !== 'off' && q !== '0';
-      saveProgress();
-    }
-    if (!R || !progress.revision) return;
-    // Textes en français, ajoutés à chaque langue
-    Object.values(I18N).forEach((lang) => {
-      lang.groups.revision = R.group;
-      R.levels.forEach((l) => { lang.levels[l.id] = { title: l.title, tip: l.tip }; });
-      lang.lessons[R.lesson.id] = { title: R.lesson.title, slides: R.lesson.slides };
-    });
-    R.levels.forEach((l) => LEVELS.push(l));
-    GROUPS.unshift({ key: 'revision', color: 'pink', icon: 'fa' });
-    LESSONS.unshift(R.lesson);
-  })();
   const badgeOf = (item) => item.badge || item.id;
 
   // Résout un libellé de figure (voir plus haut)

@@ -1181,5 +1181,112 @@ window.DOREMI_I18N = (() => {
     }
   };
 
+
+  // ------------------------------------------------------------------ Lecture enchaînée (leçon 6, niveaux 13 à 16)
+  // Notes graves de la clé de fa, notes à la suite, accords. Ajouté à chaque langue.
+  const READING = {
+    fr: {
+      group: 'Lecture enchaînée',
+      levels: {
+        13: { title: 'Les graves de la clé de fa', tip: 'Fa, Mi, Ré et Do sous la clé de fa. Le Do grave est sur la 2e ligne supplémentaire.' },
+        14: { title: 'Lecture groupée', tip: 'Lis les 6 notes à la suite, de gauche à droite, sans t’arrêter. Tu peux les dire une par une ou d’un seul souffle.' },
+        15: { title: 'Les accords', tip: 'Lis les 3 notes de bas en haut. Sur trois lignes ou trois interlignes qui se suivent, c’est un accord de 5.' },
+        16: { title: 'Chrono lecture', tip: (s, p) => `${s} secondes sur les deux portées, du Do grave au Do aigu. Chaque erreur coûte ${p} secondes.` }
+      },
+      lesson: {
+        title: 'Notes graves et accords',
+        slides: [
+          { title: 'Deux nouvelles notes graves', body: '<p>Sous la clé de fa, la musique descend plus bas. Juste sous la portée, c’est Fa. Sur la 1re ligne supplémentaire, c’est Mi.</p><p>Juste sous cette ligne, c’est le <strong>Ré</strong>. Sur la 2e ligne supplémentaire, c’est le <strong>Do grave</strong>.</p>' },
+          { title: 'Trois Do pour se repérer', body: '<p>Le Do grave est à 2 lignes sous la clé de fa. Le Do central est sur la petite ligne entre les deux portées. Le Do aigu est à 2 lignes au-dessus de la clé de sol.</p><p>Le Do grave et le Do aigu sont en miroir. Pars du Do le plus proche, puis compte.</p>' },
+          { title: 'Lire plus vite, de ligne en ligne', body: '<p>D’une ligne à la suivante, on saute une note. Depuis le Do grave, Do, Mi, Sol, Si, Ré.</p><p>En lecture groupée, ne t’arrête pas à chaque note. Suis le chemin des notes, et avant de lire, regarde où la musique passe d’une clé à l’autre.</p>' },
+          { title: 'Lire un accord', body: '<p>Un accord, ce sont plusieurs notes jouées ensemble, écrites l’une au-dessus de l’autre. On le lit <strong>de bas en haut</strong>.</p><p>Quand les trois notes sont sur trois lignes, ou dans trois interlignes, qui se suivent, c’est un <strong>accord de 5</strong>. On saute une note à chaque fois, comme Sol, Si, Ré.</p>' },
+          { title: 'Accords de 6 et de 6/4', body: '<p>Si une note change de famille (une ligne parmi des interlignes, ou l’inverse), l’accord est <strong>renversé</strong>. Il y a alors un écart plus grand entre deux notes.</p><p>Écart plus grand en haut, c’est un <strong>accord de 6</strong> (Mi, Sol, Do). Écart plus grand en bas, c’est un <strong>accord de 6/4</strong> (Sol, Do, Mi). Dans les deux cas, lis de bas en haut.</p>' }
+        ]
+      }
+    },
+    en: {
+      group: 'Reading in a row',
+      levels: {
+        13: { title: 'Low notes in the bass clef', tip: 'F, E, D and C below the bass clef. Low C is on the 2nd ledger line.' },
+        14: { title: 'Notes in a row', tip: 'Read the 6 notes in a row, from left to right, without stopping. You can say them one by one or in one breath.' },
+        15: { title: 'Chords', tip: 'Read the 3 notes from bottom to top. On three lines or three spaces in a row, it’s a root-position chord.' },
+        16: { title: 'Reading time challenge', tip: (s, p) => `${s} seconds on both staves, from low C to high C. Each mistake costs ${p} seconds.` }
+      },
+      lesson: {
+        title: 'Low notes and chords',
+        slides: [
+          { title: 'Two new low notes', body: '<p>Below the bass clef, the music goes even lower. Just below the staff is F. On the 1st ledger line is E.</p><p>Just below that line is <strong>D</strong>. On the 2nd ledger line is <strong>low C</strong>.</p>' },
+          { title: 'Three Cs as landmarks', body: '<p>Low C is 2 ledger lines below the bass clef. Middle C is on the small line between the two staves. High C is 2 ledger lines above the treble clef.</p><p>Low C and high C mirror each other. Start from the nearest C, then count.</p>' },
+          { title: 'Reading faster, line to line', body: '<p>From one line to the next, you skip a note. From low C, that gives C, E, G, B, D.</p><p>When you read a group of notes, don’t stop at each one. Follow the path of the notes, and before reading, look where the music moves from one clef to the other.</p>' },
+          { title: 'Reading a chord', body: '<p>A chord is several notes played together, written one above the other. You read it <strong>from bottom to top</strong>.</p><p>When the three notes sit on three lines, or in three spaces, in a row, the chord is in <strong>root position</strong>. You skip a note each time, like G, B, D.</p>' },
+          { title: 'Inverted chords', body: '<p>If one note switches family (a line among spaces, or the other way round), the chord is <strong>inverted</strong>. There is then a bigger gap between two of the notes.</p><p>Bigger gap at the top, it’s a <strong>first inversion</strong> (E, G, C). Bigger gap at the bottom, it’s a <strong>second inversion</strong> (G, C, E). Either way, read from bottom to top.</p>' }
+        ]
+      }
+    },
+    de: {
+      group: 'Am Stück lesen',
+      levels: {
+        13: { title: 'Tiefe Noten im Bassschlüssel', tip: 'F, E, D und C unter dem Bassschlüssel. Das tiefe C liegt auf der 2. Hilfslinie.' },
+        14: { title: 'Noten am Stück', tip: 'Lies die 6 Noten nacheinander, von links nach rechts, ohne anzuhalten. Du kannst sie einzeln oder in einem Atemzug sagen.' },
+        15: { title: 'Akkorde', tip: 'Lies die 3 Noten von unten nach oben. Auf drei Linien oder in drei Zwischenräumen hintereinander steht der Akkord in Grundstellung.' },
+        16: { title: 'Zeit-Challenge Lesen', tip: (s, p) => `${s} Sekunden auf beiden Notensystemen, vom tiefen C bis zum hohen C. Jeder Fehler kostet ${p} Sekunden.` }
+      },
+      lesson: {
+        title: 'Tiefe Noten und Akkorde',
+        slides: [
+          { title: 'Zwei neue tiefe Noten', body: '<p>Unter dem Bassschlüssel geht die Musik noch tiefer. Direkt unter den Notenlinien liegt das F, auf der 1. Hilfslinie das E.</p><p>Direkt unter dieser Linie liegt das <strong>D</strong>, auf der 2. Hilfslinie das <strong>tiefe C</strong>.</p>' },
+          { title: 'Drei Cs zur Orientierung', body: '<p>Das tiefe C liegt 2 Hilfslinien unter dem Bassschlüssel. Das mittlere C liegt auf der kleinen Linie zwischen den beiden Notensystemen. Das hohe C liegt 2 Hilfslinien über dem Violinschlüssel.</p><p>Tiefes und hohes C spiegeln sich. Geh vom nächsten C aus und zähle.</p>' },
+          { title: 'Schneller lesen, von Linie zu Linie', body: '<p>Von einer Linie zur nächsten überspringst du eine Note. Vom tiefen C aus ergibt das C, E, G, H, D.</p><p>Wenn du mehrere Noten nacheinander liest, halte nicht bei jeder an. Folge dem Weg der Noten und schau vorher, wo die Musik von einem Schlüssel in den anderen wechselt.</p>' },
+          { title: 'Einen Akkord lesen', body: '<p>Ein Akkord besteht aus mehreren Noten, die zusammen erklingen und übereinander stehen. Man liest ihn <strong>von unten nach oben</strong>.</p><p>Liegen die drei Noten auf drei Linien oder in drei Zwischenräumen hintereinander, steht der Akkord in <strong>Grundstellung</strong>. Du überspringst jedes Mal eine Note, wie bei G, H, D.</p>' },
+          { title: 'Umkehrungen', body: '<p>Wechselt eine Note die Familie (eine Linie zwischen Zwischenräumen oder umgekehrt), ist der Akkord <strong>umgekehrt</strong>. Dann gibt es zwischen zwei Noten einen größeren Abstand.</p><p>Größerer Abstand oben, das ist ein <strong>Sextakkord</strong> (E, G, C). Größerer Abstand unten, das ist ein <strong>Quartsextakkord</strong> (G, C, E). In beiden Fällen liest du von unten nach oben.</p>' }
+        ]
+      }
+    },
+    id: {
+      group: 'Membaca berurutan',
+      levels: {
+        13: { title: 'Nada rendah kunci F', tip: 'Fa, Mi, Re, dan Do di bawah kunci F. Do rendah ada di garis bantu ke-2.' },
+        14: { title: 'Not berurutan', tip: 'Bacalah 6 not berurutan, dari kiri ke kanan, tanpa berhenti. Kamu boleh menyebutnya satu per satu atau sekaligus dalam satu napas.' },
+        15: { title: 'Akor', tip: 'Bacalah 3 not dari bawah ke atas. Kalau ada di tiga garis atau tiga spasi berurutan, itu akor posisi dasar.' },
+        16: { title: 'Tantangan waktu membaca', tip: (s, p) => `${s} detik di kedua paranada, dari Do rendah sampai Do tinggi. Setiap salah mengurangi ${p} detik.` }
+      },
+      lesson: {
+        title: 'Nada rendah dan akor',
+        slides: [
+          { title: 'Dua nada rendah baru', body: '<p>Di bawah kunci F, musik turun lebih rendah lagi. Tepat di bawah paranada ada Fa. Di garis bantu ke-1 ada Mi.</p><p>Tepat di bawah garis itu ada <strong>Re</strong>. Di garis bantu ke-2 ada <strong>Do rendah</strong>.</p>' },
+          { title: 'Tiga Do sebagai patokan', body: '<p>Do rendah ada 2 garis bantu di bawah kunci F. Do tengah ada di garis kecil di antara dua paranada. Do tinggi ada 2 garis bantu di atas kunci G.</p><p>Do rendah dan Do tinggi saling bercermin. Mulailah dari Do terdekat, lalu hitung.</p>' },
+          { title: 'Membaca lebih cepat, dari garis ke garis', body: '<p>Dari satu garis ke garis berikutnya, kita melewati satu nada. Dari Do rendah, jadinya Do, Mi, Sol, Si, Re.</p><p>Saat membaca beberapa not berurutan, jangan berhenti di setiap not. Ikuti jalannya not, dan sebelum membaca, lihat di mana musik pindah dari satu kunci ke kunci lain.</p>' },
+          { title: 'Membaca akor', body: '<p>Akor adalah beberapa not yang dimainkan bersamaan, ditulis bertumpuk. Bacalah <strong>dari bawah ke atas</strong>.</p><p>Kalau ketiga not ada di tiga garis, atau di tiga spasi, yang berurutan, akor itu dalam <strong>posisi dasar</strong>. Setiap kali kita melewati satu nada, seperti Sol, Si, Re.</p>' },
+          { title: 'Akor balikan', body: '<p>Kalau satu not pindah keluarga (satu garis di antara spasi, atau sebaliknya), akor itu <strong>dibalik</strong>. Ada jarak yang lebih besar di antara dua not.</p><p>Jarak lebih besar di atas, itu <strong>balikan pertama</strong> (Mi, Sol, Do). Jarak lebih besar di bawah, itu <strong>balikan kedua</strong> (Sol, Do, Mi). Dalam kedua kasus, bacalah dari bawah ke atas.</p>' }
+        ]
+      }
+    },
+    ja: {
+      group: '続けて読む',
+      levels: {
+        13: { title: 'ヘ音記号の低い音', tip: 'ヘ音記号の下のファ、ミ、レ、ド。低いドは下の加線2本目です。' },
+        14: { title: '6つの音を続けて', tip: '6つの音を左から右へ、止まらずに読もう。1つずつ言っても、続けて言ってもいいよ。' },
+        15: { title: '和音', tip: '3つの音を下から上へ読もう。続けてならんだ3本の線か3つの間にあれば、基本形の和音です。' },
+        16: { title: 'タイムチャレンジ（読む）', tip: (s, p) => `2つの五線で${s}秒、低いドから高いドまで。まちがえると${p}秒へります。` }
+      },
+      lesson: {
+        title: '低い音と和音',
+        slides: [
+          { title: '2つの新しい低い音', body: '<p>ヘ音記号の下では、音がもっと低くなります。五線のすぐ下はファ、下の加線1本目はミです。</p><p>その線のすぐ下が<strong>レ</strong>、下の加線2本目が<strong>低いド</strong>です。</p>' },
+          { title: '目じるしになる3つのド', body: '<p>低いドはヘ音記号の下に加線2本。まん中のドは2つの五線のあいだの小さな線の上。高いドはト音記号の上に加線2本です。</p><p>低いドと高いドはかがみ合わせ。いちばん近いドから数えよう。</p>' },
+          { title: '線から線へ、速く読む', body: '<p>線から次の線へは、音をひとつとばします。低いドからだと、ド、ミ、ソ、シ、レ。</p><p>いくつもの音を続けて読むときは、1つずつ止まらないこと。音の流れを目で追い、読む前に、どこで記号が変わるかを見ておこう。</p>' },
+          { title: '和音を読む', body: '<p>和音は、いっしょに鳴らす音を上下に重ねて書いたものです。<strong>下から上へ</strong>読みます。</p><p>3つの音が、続けてならんだ3本の線、または3つの間にあるときは、<strong>基本形</strong>の和音です。ソ、シ、レのように、音をひとつずつとばしています。</p>' },
+          { title: '転回形', body: '<p>1つの音だけが仲間を変える（間の中に線がある、またはその反対）と、和音は<strong>転回</strong>しています。2つの音のあいだが大きくあきます。</p><p>上があいていれば<strong>第1転回形</strong>（ミ、ソ、ド）。下があいていれば<strong>第2転回形</strong>（ソ、ド、ミ）。どちらも下から上へ読もう。</p>' }
+        ]
+      }
+    }
+  };
+  [[fr, 'fr'], [en, 'en'], [de, 'de'], [id, 'id'], [ja, 'ja']].forEach(([lang, code]) => {
+    const R = READING[code];
+    lang.groups.reading = R.group;
+    Object.assign(lang.levels, R.levels);
+    lang.lessons[6] = R.lesson;
+  });
+
   return { fr, en, de, id, ja };
 })();

@@ -76,19 +76,19 @@ Remarques :
   doremi n'est pas open source au sens strict (voir « Licence et droits »).
 - Icône du cœur : Lucide (licence ISC).
 
-## Révision ciblée (revision.js)
+## Lecture enchaînée (leçon 6, niveaux 13 à 16)
 
-Une section « Révision, leçons 8 à 10 » (une leçon R de 5 étapes et quatre entraînements) pour réviser les
-leçons 8 à 10 d'une méthode de formation musicale :
-- R1 « Les graves de la clé de fa » : Fa, Mi, Ré et Do graves (Ré et Do sortent plus souvent).
-- R2 « Lecture groupée » : 6 notes à la suite sur deux portées, du Do grave au Do aigu (`seq: 'melody'`).
+Pour la formation musicale : notes graves de la clé de fa, lecture de plusieurs notes à la suite, accords.
+Textes dans les 5 langues. Débloqué après le niveau 6 (ou en touchant un niveau verrouillé pour le passer).
+- Leçon 6 « Notes graves et accords » : Ré et Do graves, les trois Do, lire de ligne en ligne, accords de 5,
+  de 6 et de 6/4.
+- 13 « Les graves de la clé de fa » : Fa, Mi, Ré et Do graves (Ré et Do sortent plus souvent).
+- 14 « Lecture groupée » : 6 notes à la suite sur deux portées, du Do grave au Do aigu (`seq: 'melody'`).
   À la voix, l'enfant peut dire plusieurs notes d'un seul souffle (« do ré mi »).
-- R3 « Les accords » : 3 notes à lire de bas en haut, accords de 5, de 6 et de 6/4 (`seq: 'chord'`).
-- R4 « Chrono révision » : 60 secondes sur deux portées.
-Les exercices sont tirés au hasard : ils reprennent les notes et les compétences des leçons, pas les exercices du livre.
-- Visible seulement après avoir ouvert doremi avec `?revision` à la fin de l'adresse ; doremi s'en souvient
-  sur cet appareil. `?revision=off` la cache de nouveau.
-- Pour une autre révision : modifier `revision.js` (notes, titres, textes en français).
+- 15 « Les accords » : 3 notes à lire de bas en haut, accords de 5, de 6 et de 6/4 (`seq: 'chord'`).
+- 16 « Chrono lecture » : 60 secondes sur deux portées.
+Les exercices sont tirés au hasard : ils reprennent des notes et des compétences de formation musicale,
+pas les exercices d'un livre.
 
 ## Défis (niveaux 10 à 12)
 
