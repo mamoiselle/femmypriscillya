@@ -204,7 +204,8 @@ nav a:focus-visible::after {
 
 /* ---- hero (home) ---- */
 .hero {
-  padding: 104px 0 88px;
+  padding-top: 104px;
+  padding-bottom: 88px;
 }
 .hero .eyebrow {
   margin-bottom: 26px;
@@ -297,7 +298,8 @@ h1 {
 
 /* ---- selected work (home teasers) ---- */
 .work {
-  padding: 96px 0 40px;
+  padding-top: 96px;
+  padding-bottom: 40px;
 }
 .section-head {
   margin-bottom: 40px;
@@ -400,7 +402,8 @@ h1 {
 }
 /* ---- interior page header (work / about / contact) ---- */
 .page-head {
-  padding: 88px 0 40px;
+  padding-top: 88px;
+  padding-bottom: 40px;
   border-bottom: 1px solid var(--line);
 }
 .page-head .eyebrow {
@@ -774,7 +777,8 @@ footer a:hover {
   }
 
   .hero {
-    padding: 72px 0 64px;
+    padding-top: 72px;
+    padding-bottom: 64px;
   }
 }
 @media (max-width: 560px) {
